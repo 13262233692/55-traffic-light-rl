@@ -1,6 +1,3 @@
-import random
-from collections import deque
-
 import numpy as np
 import torch
 import torch.nn as nn
@@ -8,25 +5,75 @@ import torch.optim as optim
 
 
 class ReplayBuffer:
-    def __init__(self, capacity: int):
-        self.buffer = deque(maxlen=capacity)
+    def __init__(self, capacity: int, state_dim: int):
+        self.capacity = capacity
+        self.state_dim = state_dim
+        self._ptr = 0
+        self._size = 0
+        self._write_epoch = 0
+
+        self._states = np.zeros((capacity, state_dim), dtype=np.float32)
+        self._actions = np.zeros(capacity, dtype=np.int64)
+        self._rewards = np.zeros(capacity, dtype=np.float32)
+        self._next_states = np.zeros((capacity, state_dim), dtype=np.float32)
+        self._dones = np.zeros(capacity, dtype=np.float32)
+        self._epoch_flags = np.zeros(capacity, dtype=np.int64)
 
     def push(self, state, action, reward, next_state, done):
-        self.buffer.append((state, action, reward, next_state, done))
+        idx = self._ptr
+        self._states[idx] = state
+        self._actions[idx] = action
+        self._rewards[idx] = reward
+        self._next_states[idx] = next_state
+        self._dones[idx] = done
+        self._epoch_flags[idx] = self._write_epoch
+        self._ptr = (self._ptr + 1) % self.capacity
+        if self._size < self.capacity:
+            self._size += 1
+        self._write_epoch += 1
 
     def sample(self, batch_size: int):
-        batch = random.sample(self.buffer, batch_size)
-        states, actions, rewards, next_states, dones = zip(*batch)
-        return (
-            np.array(states, dtype=np.float32),
-            np.array(actions, dtype=np.int64),
-            np.array(rewards, dtype=np.float32),
-            np.array(next_states, dtype=np.float32),
-            np.array(dones, dtype=np.float32),
-        )
+        current_size = self._size
+        if current_size < batch_size:
+            return None
+
+        unsafe_idx = self._ptr if self._size >= self.capacity else -1
+
+        if self._size >= self.capacity:
+            valid_indices = np.delete(np.arange(self.capacity), unsafe_idx)
+        else:
+            valid_indices = np.arange(current_size)
+
+        chosen_positions = np.random.choice(len(valid_indices), size=batch_size, replace=False)
+        indices = valid_indices[chosen_positions]
+
+        epoch_snapshot = self._epoch_flags[indices].copy()
+
+        states = self._states[indices].copy()
+        actions = self._actions[indices].copy()
+        rewards = self._rewards[indices].copy()
+        next_states = self._next_states[indices].copy()
+        dones = self._dones[indices].copy()
+
+        current_epochs = self._epoch_flags[indices]
+        if not np.array_equal(epoch_snapshot, current_epochs):
+            dirty_mask = epoch_snapshot != current_epochs
+            n_dirty = int(dirty_mask.sum())
+            if n_dirty > 0:
+                clean = np.where(~dirty_mask)[0]
+                if len(clean) < batch_size:
+                    return None
+                selected = np.random.choice(clean, size=batch_size, replace=False)
+                states = self._states[indices[selected]].copy()
+                actions = self._actions[indices[selected]].copy()
+                rewards = self._rewards[indices[selected]].copy()
+                next_states = self._next_states[indices[selected]].copy()
+                dones = self._dones[indices[selected]].copy()
+
+        return states, actions, rewards, next_states, dones
 
     def __len__(self):
-        return len(self.buffer)
+        return self._size
 
 
 class DQNNetwork(nn.Module):
@@ -85,12 +132,14 @@ class DQNAgent:
         self.optimizer = optim.Adam(self.policy_net.parameters(), lr=lr)
         self.criterion = nn.SmoothL1Loss()
 
-        self.buffer = ReplayBuffer(buffer_capacity)
+        self.buffer = ReplayBuffer(buffer_capacity, state_dim)
         self.train_step_count = 0
+        self._nan_strike_count = 0
+        self._last_healthy_state = None
 
     def select_action(self, state: np.ndarray) -> int:
-        if random.random() < self.epsilon:
-            return random.randrange(self.action_dim)
+        if np.random.random() < self.epsilon:
+            return np.random.randint(self.action_dim)
         with torch.no_grad():
             s = torch.FloatTensor(state).unsqueeze(0).to(self.device)
             q = self.policy_net(s)
@@ -105,11 +154,37 @@ class DQNAgent:
     def store_transition(self, state, action, reward, next_state, done):
         self.buffer.push(state, action, reward, next_state, done)
 
+    def _save_healthy_weights(self):
+        self._last_healthy_state = {
+            k: v.clone().detach() for k, v in self.policy_net.state_dict().items()
+        }
+
+    def _restore_healthy_weights(self):
+        if self._last_healthy_state is not None:
+            self.policy_net.load_state_dict(self._last_healthy_state)
+
+    def _check_tensor_health(self, tensor: torch.Tensor, name: str) -> bool:
+        if torch.isnan(tensor).any():
+            return False
+        if torch.isinf(tensor).any():
+            return False
+        return True
+
     def train_step(self) -> float:
         if len(self.buffer) < self.batch_size:
             return 0.0
 
-        states, actions, rewards, next_states, dones = self.buffer.sample(self.batch_size)
+        sample_result = self.buffer.sample(self.batch_size)
+        if sample_result is None:
+            return 0.0
+
+        states, actions, rewards, next_states, dones = sample_result
+
+        if (np.isnan(states).any() or np.isnan(next_states).any()
+                or np.isnan(rewards).any() or np.isinf(states).any()
+                or np.isinf(next_states).any() or np.isinf(rewards).any()):
+            self._nan_strike_count += 1
+            return 0.0
 
         s = torch.FloatTensor(states).to(self.device)
         a = torch.LongTensor(actions).unsqueeze(1).to(self.device)
@@ -117,16 +192,46 @@ class DQNAgent:
         ns = torch.FloatTensor(next_states).to(self.device)
         d = torch.FloatTensor(dones).unsqueeze(1).to(self.device)
 
+        if not (self._check_tensor_health(s, "states")
+                and self._check_tensor_health(ns, "next_states")
+                and self._check_tensor_health(r, "rewards")):
+            self._nan_strike_count += 1
+            return 0.0
+
         q_values = self.policy_net(s).gather(1, a)
+
+        if not self._check_tensor_health(q_values, "q_values"):
+            self._nan_strike_count += 1
+            self._restore_healthy_weights()
+            return 0.0
 
         with torch.no_grad():
             next_q_max = self.target_net(ns).max(dim=1, keepdim=True)[0]
             target_q = r + self.gamma * next_q_max * (1.0 - d)
 
+        if not self._check_tensor_health(target_q, "target_q"):
+            self._nan_strike_count += 1
+            self._restore_healthy_weights()
+            return 0.0
+
         loss = self.criterion(q_values, target_q)
+
+        self._save_healthy_weights()
 
         self.optimizer.zero_grad()
         loss.backward()
+
+        has_nan_grad = False
+        for p in self.policy_net.parameters():
+            if p.grad is not None and (torch.isnan(p.grad).any() or torch.isinf(p.grad).any()):
+                has_nan_grad = True
+                break
+
+        if has_nan_grad:
+            self._nan_strike_count += 1
+            self._restore_healthy_weights()
+            return 0.0
+
         torch.nn.utils.clip_grad_norm_(self.policy_net.parameters(), 10.0)
         self.optimizer.step()
 
@@ -147,6 +252,7 @@ class DQNAgent:
                 "optimizer": self.optimizer.state_dict(),
                 "epsilon": self.epsilon,
                 "train_step_count": self.train_step_count,
+                "nan_strike_count": self._nan_strike_count,
             },
             path,
         )
@@ -158,3 +264,4 @@ class DQNAgent:
         self.optimizer.load_state_dict(ckpt["optimizer"])
         self.epsilon = ckpt["epsilon"]
         self.train_step_count = ckpt["train_step_count"]
+        self._nan_strike_count = ckpt.get("nan_strike_count", 0)
