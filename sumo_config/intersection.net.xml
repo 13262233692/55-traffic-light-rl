@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<net version="1.9" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/net_file.xsd">
+    <location netOffset="0.0,0.0" convBoundary="-500.0,-500.0,500.0,500.0" origBoundary="-500.0,-500.0,500.0,500.0" projParameter="!"/>
+
+    <edge id="nNtoJ" from="nN" to="n1" priority="3">
+        <lane id="nNtoJ_0" index="0" speed="13.89" length="500.00" shape="3.20,500.00 3.20,0.00"/>
+        <lane id="nNtoJ_1" index="1" speed="13.89" length="500.00" shape="0.00,500.00 0.00,0.00"/>
+        <lane id="nNtoJ_2" index="2" speed="13.89" length="500.00" shape="-3.20,500.00 -3.20,0.00"/>
+    </edge>
+    <edge id="nJtoN" from="n1" to="nN" priority="3">
+        <lane id="nJtoN_0" index="0" speed="13.89" length="500.00" shape="-3.20,0.00 -3.20,500.00"/>
+        <lane id="nJtoN_1" index="1" speed="13.89" length="500.00" shape="0.00,0.00 0.00,500.00"/>
+        <lane id="nJtoN_2" index="2" speed="13.89" length="500.00" shape="3.20,0.00 3.20,500.00"/>
+    </edge>
+    <edge id="nStoJ" from="nS" to="n1" priority="3">
+        <lane id="nStoJ_0" index="0" speed="13.89" length="500.00" shape="-3.20,-500.00 -3.20,0.00"/>
+        <lane id="nStoJ_1" index="1" speed="13.89" length="500.00" shape="0.00,-500.00 0.00,0.00"/>
+        <lane id="nStoJ_2" index="2" speed="13.89" length="500.00" shape="3.20,-500.00 3.20,0.00"/>
+    </edge>
+    <edge id="nJtoS" from="n1" to="nS" priority="3">
+        <lane id="nJtoS_0" index="0" speed="13.89" length="500.00" shape="3.20,0.00 3.20,-500.00"/>
+        <lane id="nJtoS_1" index="1" speed="13.89" length="500.00" shape="0.00,0.00 0.00,-500.00"/>
+        <lane id="nJtoS_2" index="2" speed="13.89" length="500.00" shape="-3.20,0.00 -3.20,-500.00"/>
+    </edge>
+    <edge id="nEtoJ" from="nE" to="n1" priority="3">
+        <lane id="nEtoJ_0" index="0" speed="13.89" length="500.00" shape="500.00,-3.20 0.00,-3.20"/>
+        <lane id="nEtoJ_1" index="1" speed="13.89" length="500.00" shape="500.00,0.00 0.00,0.00"/>
+        <lane id="nEtoJ_2" index="2" speed="13.89" length="500.00" shape="500.00,3.20 0.00,3.20"/>
+    </edge>
+    <edge id="nJtoE" from="n1" to="nE" priority="3">
+        <lane id="nJtoE_0" index="0" speed="13.89" length="500.00" shape="0.00,3.20 500.00,3.20"/>
+        <lane id="nJtoE_1" index="1" speed="13.89" length="500.00" shape="0.00,0.00 500.00,0.00"/>
+        <lane id="nJtoE_2" index="2" speed="13.89" length="500.00" shape="0.00,-3.20 500.00,-3.20"/>
+    </edge>
+    <edge id="nWtoJ" from="nW" to="n1" priority="3">
+        <lane id="nWtoJ_0" index="0" speed="13.89" length="500.00" shape="-500.00,3.20 0.00,3.20"/>
+        <lane id="nWtoJ_1" index="1" speed="13.89" length="500.00" shape="-500.00,0.00 0.00,0.00"/>
+        <lane id="nWtoJ_2" index="2" speed="13.89" length="500.00" shape="-500.00,-3.20 0.00,-3.20"/>
+    </edge>
+    <edge id="nJtoW" from="n1" to="nW" priority="3">
+        <lane id="nJtoW_0" index="0" speed="13.89" length="500.00" shape="0.00,-3.20 -500.00,-3.20"/>
+        <lane id="nJtoW_1" index="1" speed="13.89" length="500.00" shape="0.00,0.00 -500.00,0.00"/>
+        <lane id="nJtoW_2" index="2" speed="13.89" length="500.00" shape="0.00,3.20 -500.00,3.20"/>
+    </edge>
+
+    <junction id="n1" type="traffic_light" x="0.00" y="0.00" incLanes="nNtoJ_0 nNtoJ_1 nNtoJ_2 nStoJ_0 nStoJ_1 nStoJ_2 nEtoJ_0 nEtoJ_1 nEtoJ_2 nWtoJ_0 nWtoJ_1 nWtoJ_2" intLanes="" shape="-6.40,6.40 6.40,6.40 6.40,-6.40 -6.40,-6.40">
+        <request index="0"  response="000000000000" foes="000100010000" cont="0"/>
+        <request index="1"  response="000000000000" foes="000100010000" cont="0"/>
+        <request index="2"  response="000000000000" foes="011100110000" cont="0"/>
+        <request index="3"  response="000010000100" foes="100010000100" cont="0"/>
+        <request index="4"  response="000010000100" foes="100010000100" cont="0"/>
+        <request index="5"  response="000010000100" foes="100011000111" cont="0"/>
+        <request index="6"  response="000100010000" foes="000100010000" cont="0"/>
+        <request index="7"  response="000100010000" foes="000100010000" cont="0"/>
+        <request index="8"  response="000100010000" foes="011100110000" cont="0"/>
+        <request index="9"  response="000010000100" foes="100010000100" cont="0"/>
+        <request index="10" response="000010000100" foes="100010000100" cont="0"/>
+        <request index="11" response="000010000100" foes="100011000111" cont="0"/>
+    </junction>
+    <junction id="nN" type="priority" x="0.00" y="500.00" incLanes="nJtoN_0 nJtoN_1 nJtoN_2" intLanes="" shape="6.40,500.00 -6.40,500.00"/>
+    <junction id="nS" type="priority" x="0.00" y="-500.00" incLanes="nJtoS_0 nJtoS_1 nJtoS_2" intLanes="" shape="-6.40,-500.00 6.40,-500.00"/>
+    <junction id="nE" type="priority" x="500.00" y="0.00" incLanes="nJtoE_0 nJtoE_1 nJtoE_2" intLanes="" shape="500.00,6.40 500.00,-6.40"/>
+    <junction id="nW" type="priority" x="-500.00" y="0.00" incLanes="nJtoW_0 nJtoW_1 nJtoW_2" intLanes="" shape="-500.00,-6.40 -500.00,6.40"/>
+
+    <tlLogic id="n1" type="static" programID="0" offset="0">
+        <phase duration="31" state="GGGGrrrrrrrr"/>
+        <phase duration="4"  state="yyyyrrrrrrrr"/>
+        <phase duration="31" state="rrrrGGGGrrrr"/>
+        <phase duration="4"  state="rrrryyyyrrrr"/>
+    </tlLogic>
+
+    <connection from="nNtoJ" to="nJtoS" fromLane="0" toLane="0" tl="n1" linkIndex="0" dir="r" state="M"/>
+    <connection from="nNtoJ" to="nJtoW" fromLane="1" toLane="1" tl="n1" linkIndex="1" dir="s" state="M"/>
+    <connection from="nNtoJ" to="nJtoE" fromLane="2" toLane="2" tl="n1" linkIndex="2" dir="l" state="M"/>
+    <connection from="nStoJ" to="nJtoN" fromLane="0" toLane="0" tl="n1" linkIndex="3" dir="r" state="M"/>
+    <connection from="nStoJ" to="nJtoE" fromLane="1" toLane="1" tl="n1" linkIndex="4" dir="s" state="M"/>
+    <connection from="nStoJ" to="nJtoW" fromLane="2" toLane="2" tl="n1" linkIndex="5" dir="l" state="M"/>
+    <connection from="nEtoJ" to="nJtoW" fromLane="0" toLane="0" tl="n1" linkIndex="6" dir="r" state="M"/>
+    <connection from="nEtoJ" to="nJtoN" fromLane="1" toLane="1" tl="n1" linkIndex="7" dir="s" state="M"/>
+    <connection from="nEtoJ" to="nJtoS" fromLane="2" toLane="2" tl="n1" linkIndex="8" dir="l" state="M"/>
+    <connection from="nWtoJ" to="nJtoE" fromLane="0" toLane="0" tl="n1" linkIndex="9" dir="r" state="M"/>
+    <connection from="nWtoJ" to="nJtoS" fromLane="1" toLane="1" tl="n1" linkIndex="10" dir="s" state="M"/>
+    <connection from="nWtoJ" to="nJtoN" fromLane="2" toLane="2" tl="n1" linkIndex="11" dir="l" state="M"/>
+</net>

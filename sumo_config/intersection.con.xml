@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<connections xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/connections_file.xsd">
+    <connection from="nNtoJ" to="nJtoS" fromLane="0" toLane="0"/>
+    <connection from="nNtoJ" to="nJtoW" fromLane="1" toLane="1"/>
+    <connection from="nNtoJ" to="nJtoE" fromLane="2" toLane="2"/>
+
+    <connection from="nStoJ" to="nJtoN" fromLane="0" toLane="0"/>
+    <connection from="nStoJ" to="nJtoE" fromLane="1" toLane="1"/>
+    <connection from="nStoJ" to="nJtoW" fromLane="2" toLane="2"/>
+
+    <connection from="nEtoJ" to="nJtoW" fromLane="0" toLane="0"/>
+    <connection from="nEtoJ" to="nJtoN" fromLane="1" toLane="1"/>
+    <connection from="nEtoJ" to="nJtoS" fromLane="2" toLane="2"/>
+
+    <connection from="nWtoJ" to="nJtoE" fromLane="0" toLane="0"/>
+    <connection from="nWtoJ" to="nJtoS" fromLane="1" toLane="1"/>
+    <connection from="nWtoJ" to="nJtoN" fromLane="2" toLane="2"/>
+</connections>
